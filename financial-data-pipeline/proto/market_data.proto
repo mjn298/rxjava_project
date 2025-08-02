@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.pipeline.grpc";
+option java_outer_classname = "MarketDataProto";
+
+package marketdata;
+
+service MarketDataService {
+  // Unary call - get latest tick for a symbol
+  rpc GetLatestTick(TickRequest) returns (MarketTick);
+  
+  // Server streaming - stream ticks for a symbol
+  rpc StreamTicks(TickRequest) returns (stream MarketTick);
+  
+  // Client streaming - send multiple tick requests
+  rpc SendTicks(stream MarketTick) returns (TickResponse);
+  
+  // Bidirectional streaming - real-time tick exchange
+  rpc TickExchange(stream TickRequest) returns (stream MarketTick);
+}
+
+message TickRequest {
+  string symbol = 1;
+  int32 interval_ms = 2;
+}
+
+message MarketTick {
+  string id = 1;
+  string symbol = 2;
+  double price = 3;
+  int64 volume = 4;
+  int64 timestamp = 5;
+  string exchange = 6;
+}
+
+message TickResponse {
+  bool success = 1;
+  string message = 2;
+  int32 ticks_received = 3;
+}
